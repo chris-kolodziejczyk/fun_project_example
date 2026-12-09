@@ -1,0 +1,135 @@
+name: Rolnopol Playwright tests
+
+on:
+  push:
+    branches: [develop, main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+    env:
+      CI: 'true'
+      ROLNOPOL_SHA: 224c68dd6c31d5f1f14308cca7e5352f7fa1a20e
+      ROLNOPOL_UI_BASE_URL: http://127.0.0.1:32128
+      ROLNOPOL_API_BASE_URL: http://127.0.0.1:32129
+      ROLNOPOL_MOCK_BASE_URL: http://127.0.0.1:32130
+      FINANCE_INTEGRITY_CALCULATION: 'true'
+
+    steps:
+      - name: Check out the test repository
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: '24.24.0'
+          cache: npm
+
+      - name: Install test dependencies and Chromium
+        run: npm run setup:ci
+
+      - name: Check lint, formatting, and types
+        run: npm run check
+
+      - name: Prepare isolated Rolnopol checkouts
+        run: |
+          apps_root="$RUNNER_TEMP/rolnopol"
+          source="$apps_root/source"
+          mkdir -p "$apps_root" "$RUNNER_TEMP/rolnopol-logs"
+
+          git init --quiet "$source"
+          git -C "$source" fetch --no-tags --depth=1 https://github.com/jaktestowac/rolnopol.git "$ROLNOPOL_SHA"
+          git -C "$source" checkout --quiet --detach "$ROLNOPOL_SHA"
+
+          for project in ui api mock; do
+            instance="$apps_root/$project"
+            git clone --quiet --no-checkout "$source" "$instance"
+            git -C "$instance" checkout --quiet --detach "$ROLNOPOL_SHA"
+            npm --prefix "$instance" ci
+          done
+
+      - name: Run Playwright tests against the isolated instances
+        run: |
+          pids=()
+
+          stop_instances() {
+            if ((${#pids[@]} > 0)); then
+              kill "${pids[@]}" 2>/dev/null || true
+              wait "${pids[@]}" 2>/dev/null || true
+            fi
+          }
+          trap stop_instances EXIT
+
+          start_instance() {
+            local project="$1" base_url="$2"
+            (
+              cd "$RUNNER_TEMP/rolnopol/$project"
+              export PORT="${base_url##*:}"
+              export NODE_ENV=development
+              exec node ./api/index.js
+            ) > "$RUNNER_TEMP/rolnopol-logs/$project.log" 2>&1 &
+            pids+=("$!")
+          }
+
+          wait_for_instance() {
+            local project="$1" base_url="$2" pid="$3"
+            for attempt in {1..60}; do
+              if ! kill -0 "$pid" 2>/dev/null; then
+                echo "Rolnopol ($project) exited before becoming healthy." >&2
+                return 1
+              fi
+
+              if curl --fail --silent --max-time 2 "$base_url/api/v1/healthcheck" |
+                jq --exit-status '.success == true and .data.status == "healthy"' >/dev/null; then
+                echo "Rolnopol ($project) is healthy at $base_url."
+                return 0
+              fi
+
+              sleep 1
+            done
+
+            echo "Rolnopol ($project) did not become healthy at $base_url." >&2
+            return 1
+          }
+
+          start_instance ui "$ROLNOPOL_UI_BASE_URL"
+          start_instance api "$ROLNOPOL_API_BASE_URL"
+          start_instance mock "$ROLNOPOL_MOCK_BASE_URL"
+
+          wait_for_instance ui "$ROLNOPOL_UI_BASE_URL" "${pids[0]}"
+          wait_for_instance api "$ROLNOPOL_API_BASE_URL" "${pids[1]}"
+          wait_for_instance mock "$ROLNOPOL_MOCK_BASE_URL" "${pids[2]}"
+
+          npm test
+
+      - name: Upload Playwright reports and traces
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v5
+        with:
+          name: rolnopol-playwright-results
+          path: |
+            playwright-report/
+            test-results/
+          if-no-files-found: warn
+          retention-days: 7
+
+      - name: Upload Rolnopol server logs
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v5
+        with:
+          name: rolnopol-server-logs
+          path: ${{ runner.temp }}/rolnopol-logs/
+          if-no-files-found: warn
+          retention-days: 7
