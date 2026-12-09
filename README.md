@@ -1,7 +1,7 @@
 # Rolnopol Playwright tests
 
-Playwright and TypeScript project for five Financial Tracking scenarios in Rolnopol. The planned
-suite covers two UI scenarios, two API scenarios, and one frontend scenario with a mocked response.
+Playwright and TypeScript project for five Financial Tracking scenarios in Rolnopol. The suite
+covers two UI scenarios, two API scenarios, and one frontend scenario with a mocked response.
 The framework targets [Rolnopol at commit `224c68d`](https://github.com/jaktestowac/rolnopol/tree/224c68dd6c31d5f1f14308cca7e5352f7fa1a20e).
 
 ## Getting started
@@ -23,6 +23,5 @@ the pinned application separately and configure its URL.
 - [Framework architecture](docs/architecture/test-framework.md)
 - [Local execution and CI design](docs/execution/local-and-ci.md)
 
-FIN-01 and FIN-02 are implemented for UI, and FIN-03 and FIN-04 are implemented for the API.
-Start the application using the execution guide, then run `npm run test:ui` or `npm run test:api`.
-The scenario document lists the planned spec path for FIN-05.
+Start the application using the execution guide, then run `npm test` for all five scenarios.
+Use `npm run test:ui`, `npm run test:api`, or `npm run test:mock` to run a single group.
