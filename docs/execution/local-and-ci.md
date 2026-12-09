@@ -4,33 +4,68 @@ The test repository uses the separate [Rolnopol application checkout at `224c68d
 
 ## Local setup on Windows
 
-### Start Rolnopol
+### Clone the test and application repositories
 
-Open PowerShell in the parent directory of the test repository. Use a fresh sibling checkout so the application keeps its runtime data separate from the test code.
+Open PowerShell in a working folder where both checkouts can sit side by side. Use the test
+repository's `main` branch for the delivered version. A private test repository requires
+GitHub access before cloning.
 
 ```powershell
+git clone --branch main https://github.com/chris-kolodziejczyk/fun_project_example.git fun_project_example
 git clone https://github.com/jaktestowac/rolnopol.git rolnopol-local
-Set-Location rolnopol-local
+```
+
+### Start Rolnopol
+
+In the same PowerShell window, enter the application checkout and start the pinned revision.
+The application keeps its runtime data in the separate checkout.
+
+```powershell
+Set-Location -LiteralPath '.\rolnopol-local'
 git switch --detach 224c68dd6c31d5f1f14308cca7e5352f7fa1a20e
 npm ci
 $env:PORT = '32128'
 npm start
 ```
 
-Keep the server running. In a second PowerShell window, check that the health endpoint responds successfully.
+If port `32128` is occupied, set `$env:PORT = '32138'` before `npm start` and use `32138`
+in the health check and test configuration below.
+
+Keep the server running. Open a second PowerShell window in the working folder that contains both
+checkouts. Enter the test checkout and confirm that the health check prints `healthy`.
 
 ```powershell
-Invoke-RestMethod -Uri 'http://127.0.0.1:32128/api/v1/healthcheck'
+Set-Location -LiteralPath '.\fun_project_example'
+(Invoke-RestMethod -Uri 'http://127.0.0.1:32128/api/v1/healthcheck').data.status
 ```
 
 The [Rolnopol UI](http://127.0.0.1:32128) and [Swagger UI](http://127.0.0.1:32128/swagger.html) use the same port. Use `Ctrl+C` in the server window to stop the application when you finish.
 
 ### Set up the test repository
 
-From the test repository root, copy the example environment file on first setup. The example points all local projects at `http://127.0.0.1:32128` through `ROLNOPOL_BASE_URL`. Update `.env` if you start Rolnopol on another port.
+From the test checkout, copy the example environment file on first setup. The example points all
+local projects at `http://127.0.0.1:32128` through `ROLNOPOL_BASE_URL`.
 
 ```powershell
 Copy-Item -LiteralPath '.env.example' -Destination '.env'
+```
+
+If you started Rolnopol on port `32138`, replace the line in `.env` with the following.
+
+```dotenv
+ROLNOPOL_BASE_URL=http://127.0.0.1:32138
+```
+
+A `ROLNOPOL_BASE_URL` value set in the test terminal takes precedence over `.env`. To use the value
+from `.env`, clear any inherited setting in that PowerShell window first.
+
+```powershell
+Remove-Item -LiteralPath Env:ROLNOPOL_BASE_URL -ErrorAction SilentlyContinue
+```
+
+Install the test dependencies and run the quality checks.
+
+```powershell
 npm run setup
 npm run check
 ```
@@ -45,8 +80,9 @@ Use the list reporter to inspect test discovery.
 npm test -- --list --reporter=list
 ```
 
-Playwright discovers FIN-01 and FIN-02 in `local-ui`, FIN-03 and FIN-04 in `local-api`, and FIN-05 in
-`local-mock`. Run the full suite or an individual group against the local Rolnopol instance.
+Playwright lists `Total: 5 tests in 5 files`. The two UI tests are FIN-01 and FIN-02 in `local-ui`,
+the two API tests are FIN-03 and FIN-04 in `local-api`, and the mock test is FIN-05 in `local-mock`.
+Run the full suite or an individual group against the local Rolnopol instance.
 
 | Scope                          | Command                            |
 | ------------------------------ | ---------------------------------- |
@@ -90,7 +126,13 @@ GET and uses the running application for the account balance and income summary.
 
 ## Reports and traces
 
-Playwright uses a terminal list reporter and writes the HTML report to `playwright-report/`. Tracing is enabled for every test, and raw test output goes to `test-results/`. View a generated HTML report from the test repository root with `npm exec -- playwright show-report`.
+Playwright uses a terminal list reporter and writes the HTML report to `playwright-report/`. Tracing
+is enabled for every test, and raw test output goes to `test-results/`. After a local test run, open
+the HTML report from the test checkout.
+
+```powershell
+npm exec -- playwright show-report
+```
 
 Download the available artifacts from the workflow run in GitHub Actions.
 
@@ -99,3 +141,14 @@ Download the available artifacts from the workflow run in GitHub Actions.
 
 Both uploads run on successful and failed jobs unless the run is canceled. Git ignores the two
 Playwright output directories.
+
+To view a CI report, extract the `rolnopol-playwright-results` ZIP to an empty directory.
+From the test checkout after running `npm run setup`, give Playwright the path to the extracted
+`playwright-report` directory. This example assumes the ZIP is in your Downloads folder.
+
+```powershell
+$artifactZip = Join-Path $env:USERPROFILE 'Downloads\rolnopol-playwright-results.zip'
+$extractedArtifact = Join-Path $env:TEMP 'rolnopol-ci-report'
+Expand-Archive -LiteralPath $artifactZip -DestinationPath $extractedArtifact
+npm exec -- playwright show-report (Join-Path $extractedArtifact 'playwright-report')
+```
