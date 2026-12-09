@@ -3,9 +3,9 @@
 ## Current baseline
 
 The repository contains the Playwright configuration, environment loader, dependency lockfile,
-quality scripts, the FIN-01 UI scenario, and the FIN-03 and FIN-04 API scenarios. `npm run check`
+quality scripts, the FIN-01 and FIN-02 UI scenarios, and the FIN-03 and FIN-04 API scenarios. `npm run check`
 runs ESLint, Prettier, and strict TypeScript checking. Playwright is configured to produce list and
-HTML reports and collect traces in `test-results/`. FIN-02, FIN-05, and the CI workflow are planned.
+HTML reports and collect traces in `test-results/`. FIN-05 and the CI workflow are planned.
 
 The test target is Rolnopol at commit `224c68d`. Each project receives a `baseURL` from
 `config/environment.ts`. Local runs use one worker and share the instance at `ROLNOPOL_BASE_URL`.

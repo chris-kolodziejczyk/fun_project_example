@@ -45,17 +45,18 @@ Use the list reporter to inspect test discovery.
 npm test -- --list --reporter=list
 ```
 
-Playwright currently discovers FIN-01 in `local-ui` and FIN-03 and FIN-04 in `local-api`. Run the
-API pair against the local Rolnopol instance with `npm run test:api`. The mock command will apply
-once FIN-05 is implemented.
+Playwright currently discovers FIN-01 and FIN-02 in `local-ui` and FIN-03 and FIN-04 in `local-api`.
+Run the API pair against the local Rolnopol instance with `npm run test:api`. The mock command will
+apply once FIN-05 is implemented.
 
-| Scope                          | Command               |
-| ------------------------------ | --------------------- |
-| All projects                   | `npm test`            |
-| UI                             | `npm run test:ui`     |
-| API                            | `npm run test:api`    |
-| Frontend with mocked responses | `npm run test:mock`   |
-| FIN-01 UI scenario             | `npm run test:fin-01` |
+| Scope                          | Command                            |
+| ------------------------------ | ---------------------------------- |
+| All projects                   | `npm test`                         |
+| UI                             | `npm run test:ui`                  |
+| API                            | `npm run test:api`                 |
+| Frontend with mocked responses | `npm run test:mock`                |
+| FIN-01 UI scenario             | `npm run test:fin-01`              |
+| FIN-02 UI scenario             | `npm run test:ui -- --grep FIN-02` |
 
 The local projects are `local-ui`, `local-api`, and `local-mock`. Playwright uses one worker across all three projects and allows one retry.
 
