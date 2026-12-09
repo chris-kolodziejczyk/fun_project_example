@@ -13,6 +13,7 @@
     "install:system:ci": "playwright install-deps chromium",
     "setup": "npm run install:deps && npm run install:chromium",
     "setup:ci": "npm run install:deps && npm run install:system:ci && npm run install:chromium",
+    "typecheck": "tsc --noEmit",
     "test": "playwright test",
     "test:ui": "playwright test --project=\"*-ui\"",
     "test:api": "playwright test --project=\"*-api\"",
