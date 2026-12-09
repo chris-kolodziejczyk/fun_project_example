@@ -18,29 +18,39 @@ The framework targets [Rolnopol at commit `224c68d`](https://github.com/jaktesto
 
 ## Run locally on Windows
 
-Install Node.js 22.13 or later in the 22.x line, or Node.js 24 or later,
-and npm 10 or later. Git is only needed if you clone the repositories.
-Use a GitHub account with read access when the test repository is private. Open PowerShell in a
-parent directory where you can create two sibling checkouts.
+### Prerequisites
 
-### Download without Git
+- **Node.js** 22.13+ (in the 22.x line) or 24+
+- **npm** 10+
+- **Git** (optional — only needed if you clone the repositories)
 
-You'll need both the test project and the Rolnopol application it tests.
-You can download both as ZIP files without installing Git.
+Open PowerShell in a parent directory where you can create two sibling project folders.
 
-1. Download the [test project (ZIP)](https://github.com/chris-kolodziejczyk/fun_project_example/archive/refs/heads/main.zip)
-   and the [Rolnopol application (ZIP)](https://github.com/jaktestowac/rolnopol/archive/224c68dd6c31d5f1f14308cca7e5352f7fa1a20e.zip).
-   Extract both archives and place the two folders next to each other.
+<details>
+<summary><strong>Don't have Git? Download as ZIP instead</strong></summary>
 
-2. Rename the test folder to `fun_project_example` and the application
-   folder to `rolnopol-local`. Each folder should contain a `package.json` file.
+1. Download the [test project (ZIP)](https://github.com/chris-kolodziejczyk/fun_project_example/archive/refs/heads/main.zip) and the [Rolnopol app (ZIP)](https://github.com/jaktestowac/rolnopol/archive/224c68dd6c31d5f1f14308cca7e5352f7fa1a20e.zip).
+2. Unzip both archives into the same parent folder (for example, `my-tests`) and rename them to `fun_project_example` and `rolnopol-local`. Make sure `package.json` is directly inside each folder, with no extra nested subfolder:
 
-3. Open PowerShell in the `rolnopol-local` folder. In step 1 below,
-   start with `npm ci` and run the remaining commands through `npm start`.
-   Leave this window open to keep the application running.
+   ```text
+   my-tests/
+   ├── fun_project_example/
+   │   └── package.json
+   └── rolnopol-local/
+       └── package.json
+   ```
 
-4. Open a second PowerShell window in the folder containing both projects.
-   Follow step 2 to run the tests, then step 3 to view the report.
+3. Open the `rolnopol-local` folder in File Explorer, click the address bar, type `powershell`, press **Enter**, and start the app:
+
+   ```powershell
+   npm ci
+   $env:PORT = '32128'
+   npm start
+   ```
+
+4. Leave that window open. Go back to the parent folder (`my-tests`), open a **second** PowerShell window the same way, and continue from **Step 2** below.
+
+</details>
 
 ### 1. Clone the repositories and start Rolnopol
 
@@ -58,11 +68,15 @@ Keep this PowerShell window open while running the tests.
 
 ### 2. Install and run the test suite
 
-Open another PowerShell window from the same parent directory. Check for `healthy` before running
-the suite.
+Open another PowerShell window from the same parent directory and verify that the application responds with `healthy`:
 
 ```powershell
 (Invoke-RestMethod -Uri 'http://127.0.0.1:32128/api/v1/healthcheck').data.status
+```
+
+Once the server is healthy, install dependencies and run the suite:
+
+```powershell
 Set-Location fun_project_example
 Copy-Item -LiteralPath '.env.example' -Destination '.env'
 npm run setup
@@ -109,8 +123,8 @@ When finished, press `Ctrl+C` in the Rolnopol terminal to stop the server.
   during a run remain in that checkout's application data files.
 - Browser coverage is Chromium. The local walkthrough was verified on Windows with PowerShell,
   and GitHub Actions runs on Ubuntu 24.04.
-- FIN-05 simulates a failure of the transaction history GET. The balance and income summary come
-  from the running application.
+- The mock scenario (`FIN-05`) simulates a failure of the transaction history GET. The balance and
+  income summary come from the running application.
 
 ## Documentation
 
@@ -124,5 +138,5 @@ The workflow runs on pushes to `develop` or `main`, pull requests targeting `mai
 dispatch. A single Ubuntu job checks the code and runs all five scenarios against three separate
 Rolnopol instances. Each instance has its own checkout and data files so concurrent projects can
 create accounts independently. The workflow uploads Playwright reports and traces as
-`rolnopol-playwright-results` and application logs as `rolnopol-server-logs`.
-[Workflow configuration](.github/workflows/tests.yml)
+`rolnopol-playwright-results` and application logs as `rolnopol-server-logs`. See the
+[workflow configuration](.github/workflows/tests.yml) for details.
