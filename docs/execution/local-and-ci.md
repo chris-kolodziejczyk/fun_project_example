@@ -1,0 +1,83 @@
+# Local and CI execution
+
+The test repository uses the separate [Rolnopol application checkout at `224c68d`](https://github.com/jaktestowac/rolnopol/tree/224c68dd6c31d5f1f14308cca7e5352f7fa1a20e). Install Git, Node.js `^22.13.0 || >=24.0.0`, and npm `10+` before following the steps below.
+
+## Local setup on Windows
+
+### Start Rolnopol
+
+Open PowerShell in the parent directory of the test repository. Use a fresh sibling checkout so the application keeps its runtime data separate from the test code.
+
+```powershell
+git clone https://github.com/jaktestowac/rolnopol.git rolnopol-local
+Set-Location rolnopol-local
+git switch --detach 224c68dd6c31d5f1f14308cca7e5352f7fa1a20e
+npm ci
+$env:PORT = '32128'
+npm start
+```
+
+Keep the server running. In a second PowerShell window, check that the health endpoint responds successfully.
+
+```powershell
+Invoke-RestMethod -Uri 'http://127.0.0.1:32128/api/v1/healthcheck'
+```
+
+The [Rolnopol UI](http://127.0.0.1:32128) and [Swagger UI](http://127.0.0.1:32128/swagger.html) use the same port. Use `Ctrl+C` in the server window to stop the application when you finish.
+
+### Set up the test repository
+
+From the test repository root, copy the example environment file on first setup. The example points all local projects at `http://127.0.0.1:32128` through `ROLNOPOL_BASE_URL`. Update `.env` if you start Rolnopol on another port.
+
+```powershell
+Copy-Item -LiteralPath '.env.example' -Destination '.env'
+npm run setup
+npm run check
+```
+
+`npm run setup` installs the locked development dependencies with `npm ci` and downloads Chromium. `npm run check` runs `lint`, `format:check`, and `typecheck` in order. Each check can also run individually with `npm run`.
+
+### Discover and run tests
+
+Use the list reporter to inspect test discovery.
+
+```powershell
+npm test -- --list --reporter=list
+```
+
+This revision has zero specs. Playwright reports `No tests found` and `Total: 0 tests in 0 files`, and the command exits with status 1. Once specs are added, use the commands below from the test repository root.
+
+| Scope                          | Command               |
+| ------------------------------ | --------------------- |
+| All projects                   | `npm test`            |
+| UI                             | `npm run test:ui`     |
+| API                            | `npm run test:api`    |
+| Frontend with mocked responses | `npm run test:mock`   |
+| FIN-01 UI scenario             | `npm run test:fin-01` |
+
+The local projects are `local-ui`, `local-api`, and `local-mock`. Playwright uses one worker across all three projects and allows one retry.
+
+## Planned CI execution on Ubuntu
+
+The CI workflow is planned. The scripts and Playwright projects are already configured for that environment.
+
+1. Check out the test repository and run `npm run setup:ci` followed by `npm run check`. The setup script installs locked dependencies, Chromium system dependencies, and Chromium.
+2. Use three fresh Rolnopol checkouts at `224c68dd6c31d5f1f14308cca7e5352f7fa1a20e`. Run `npm ci` and start each application process from its own checkout with the corresponding `PORT` from the table. Each process has its own application data files. Wait for a successful response from `/api/v1/healthcheck` on all three ports before running the suite.
+3. Set `CI=true` and export all three base URLs before invoking Playwright. [The environment configuration](../../config/environment.ts) reads all three URLs in CI mode, including when a command selects a single project.
+4. Run `npm test` once the specs are available. The project-specific npm commands in the table above also work in CI.
+
+| CI project | Environment variable     | Example value            |
+| ---------- | ------------------------ | ------------------------ |
+| `ci-ui`    | `ROLNOPOL_UI_BASE_URL`   | `http://127.0.0.1:32128` |
+| `ci-api`   | `ROLNOPOL_API_BASE_URL`  | `http://127.0.0.1:32129` |
+| `ci-mock`  | `ROLNOPOL_MOCK_BASE_URL` | `http://127.0.0.1:32130` |
+
+The mock project loads the frontend from its own instance. Its specs will intercept the API calls covered by each scenario.
+
+[The Playwright configuration](../../playwright.config.ts) allows up to three workers in CI, with at most one worker per project. This lets separate projects run concurrently while tests within each project run serially. CI allows two retries and rejects focused tests marked with `.only`.
+
+## Reports and traces
+
+Playwright uses a terminal list reporter and writes the HTML report to `playwright-report/`. Tracing is enabled for every test, and raw test output goes to `test-results/`. View a generated HTML report from the test repository root with `npm exec -- playwright show-report`.
+
+The planned CI workflow should upload both directories as artifacts when generated, including after a failing test run. Git ignores both directories.
