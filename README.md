@@ -16,11 +16,31 @@ The framework targets [Rolnopol at commit `224c68d`](https://github.com/jaktesto
 - **Configuration and quality checks.** `dotenv` loads local settings, the npm lockfile pins
   dependencies, and `npm run check` runs ESLint, Prettier, and TypeScript checks.
 
-## Run from a clean clone on Windows
+## Run locally on Windows
 
-Install Git, Node.js 22.13 or later in the 22.x line or Node.js 24 or later, and npm 10 or later.
+Install Node.js 22.13 or later in the 22.x line, or Node.js 24 or later,
+and npm 10 or later. Git is only needed if you clone the repositories.
 Use a GitHub account with read access when the test repository is private. Open PowerShell in a
 parent directory where you can create two sibling checkouts.
+
+### Download without Git
+
+You'll need both the test project and the Rolnopol application it tests.
+You can download both as ZIP files without installing Git.
+
+1. Download the [test project (ZIP)](https://github.com/chris-kolodziejczyk/fun_project_example/archive/refs/heads/main.zip)
+   and the [Rolnopol application (ZIP)](https://github.com/jaktestowac/rolnopol/archive/224c68dd6c31d5f1f14308cca7e5352f7fa1a20e.zip).
+   Extract both archives and place the two folders next to each other.
+
+2. Rename the test folder to `fun_project_example` and the application
+   folder to `rolnopol-local`. Each folder should contain a `package.json` file.
+
+3. Open PowerShell in the `rolnopol-local` folder. In step 1 below,
+   start with `npm ci` and run the remaining commands through `npm start`.
+   Leave this window open to keep the application running.
+
+4. Open a second PowerShell window in the folder containing both projects.
+   Follow step 2 to run the tests, then step 3 to view the report.
 
 ### 1. Clone the repositories and start Rolnopol
 
