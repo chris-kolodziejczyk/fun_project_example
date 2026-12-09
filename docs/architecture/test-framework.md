@@ -3,9 +3,9 @@
 ## Current baseline
 
 The repository contains the Playwright configuration, environment loader, dependency lockfile,
-quality scripts, and the FIN-01 UI scenario with its supporting layers. `npm run check` runs ESLint,
-Prettier, and strict TypeScript checking. Playwright is configured to produce list and HTML reports
-and collect traces in `test-results/`. The remaining scenarios and CI workflow are planned.
+quality scripts, the FIN-01 UI scenario, and the FIN-03 and FIN-04 API scenarios. `npm run check`
+runs ESLint, Prettier, and strict TypeScript checking. Playwright is configured to produce list and
+HTML reports and collect traces in `test-results/`. FIN-02, FIN-05, and the CI workflow are planned.
 
 The test target is Rolnopol at commit `224c68d`. Each project receives a `baseURL` from
 `config/environment.ts`. Local runs use one worker and share the instance at `ROLNOPOL_BASE_URL`.
@@ -22,7 +22,7 @@ reads `ROLNOPOL_UI_BASE_URL`, `ROLNOPOL_API_BASE_URL`, and `ROLNOPOL_MOCK_BASE_U
 | `tests/mock/`     | `local-mock`, `ci-mock` | FIN-05 displays an error when the history request returns `503`.                |
 
 Specs own the scenario steps, expected business outcomes, and FIN identifiers. UI and mock projects
-use Chromium. The planned API specs use `APIRequestContext` for setup, actions, and verification.
+use Chromium. The API specs use `APIRequestContext` for setup, actions, and verification.
 Acceptance criteria are listed in [Business scenarios](../business-scenarios.md).
 
 ## Framework layers

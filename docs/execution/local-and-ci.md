@@ -45,8 +45,9 @@ Use the list reporter to inspect test discovery.
 npm test -- --list --reporter=list
 ```
 
-Playwright currently discovers FIN-01 in `local-ui`. Run it against the local Rolnopol instance with
-`npm run test:fin-01`. The API and mock commands will apply as their scenarios are implemented.
+Playwright currently discovers FIN-01 in `local-ui` and FIN-03 and FIN-04 in `local-api`. Run the
+API pair against the local Rolnopol instance with `npm run test:api`. The mock command will apply
+once FIN-05 is implemented.
 
 | Scope                          | Command               |
 | ------------------------------ | --------------------- |
