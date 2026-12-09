@@ -49,6 +49,12 @@ type HistoryOptions = {
   readonly offset?: number;
 };
 
+type ExpenseInput = Pick<IncomeInput, 'amount' | 'category' | 'description'>;
+
+type TransactionInput =
+  | (IncomeInput & { readonly type: 'income' })
+  | (ExpenseInput & { readonly type: 'expense' });
+
 export class RolnopolApi {
   constructor(private readonly request: APIRequestContext) {}
 
@@ -60,13 +66,12 @@ export class RolnopolApi {
     return { token: data.token, userId: data.user.id };
   }
 
-  async addIncome(token: string, input: IncomeInput): Promise<void> {
-    const response = await this.request.post('/api/v1/financial/transactions', {
-      headers: this.bearerHeaders(token),
-      data: { ...input, type: 'income' },
-    });
+  addIncome(token: string, input: IncomeInput): Promise<void> {
+    return this.addTransaction(token, { ...input, type: 'income' });
+  }
 
-    expect(response.status(), 'Seed income transaction').toBe(201);
+  addExpense(token: string, input: ExpenseInput): Promise<void> {
+    return this.addTransaction(token, { ...input, type: 'expense' });
   }
 
   async getBalance(token: string): Promise<number> {
@@ -99,6 +104,15 @@ export class RolnopolApi {
       data: input,
       failOnStatusCode: false,
     });
+  }
+
+  private async addTransaction(token: string, input: TransactionInput): Promise<void> {
+    const response = await this.request.post('/api/v1/financial/transactions', {
+      headers: this.bearerHeaders(token),
+      data: input,
+    });
+
+    expect(response.status(), `Seed ${input.type} transaction`).toBe(201);
   }
 
   private bearerHeaders(token: string): { Authorization: string } {
