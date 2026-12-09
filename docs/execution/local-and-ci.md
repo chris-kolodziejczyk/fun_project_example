@@ -45,7 +45,8 @@ Use the list reporter to inspect test discovery.
 npm test -- --list --reporter=list
 ```
 
-This revision has zero specs. Playwright reports `No tests found` and `Total: 0 tests in 0 files`, and the command exits with status 1. Once specs are added, use the commands below from the test repository root.
+Playwright currently discovers FIN-01 in `local-ui`. Run it against the local Rolnopol instance with
+`npm run test:fin-01`. The API and mock commands will apply as their scenarios are implemented.
 
 | Scope                          | Command               |
 | ------------------------------ | --------------------- |
