@@ -23,6 +23,6 @@ the pinned application separately and configure its URL.
 - [Framework architecture](docs/architecture/test-framework.md)
 - [Local execution and CI design](docs/execution/local-and-ci.md)
 
-FIN-01 is implemented for UI, and FIN-03 and FIN-04 are implemented for the API. Start the
-application using the execution guide, then run `npm run test:fin-01` or `npm run test:api`.
-The scenario document lists the planned spec paths for FIN-02 and FIN-05.
+FIN-01 and FIN-02 are implemented for UI, and FIN-03 and FIN-04 are implemented for the API.
+Start the application using the execution guide, then run `npm run test:ui` or `npm run test:api`.
+The scenario document lists the planned spec path for FIN-05.
