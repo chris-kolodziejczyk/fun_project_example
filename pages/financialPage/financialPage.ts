@@ -15,6 +15,8 @@ export class FinancialPage extends BasePage {
   private readonly descriptionInput: Locator;
   private readonly submitButton: Locator;
   private readonly balance: Locator;
+  private readonly typeFilterSelect: Locator;
+  private readonly historyRows: Locator;
   private readonly locateTransactionRow: (description: string) => Locator;
   private readonly locateTransactionAmount: (description: string) => Locator;
   private readonly locateTransactionType: (description: string) => Locator;
@@ -23,7 +25,6 @@ export class FinancialPage extends BasePage {
     super(page, '/financial.html');
 
     const form = page.locator('#transaction-form');
-    const rows = page.locator('#transactions-container tbody').getByRole('row');
 
     this.formHeader = page.locator('#transaction-form-header');
     this.collapsedForm = page.locator('#transaction-form-content.collapsed');
@@ -38,9 +39,11 @@ export class FinancialPage extends BasePage {
     this.descriptionInput = form.locator('#transaction-description');
     this.submitButton = form.locator('#submit-transaction');
     this.balance = page.locator('#current-balance');
+    this.typeFilterSelect = page.locator('#filter-type');
+    this.historyRows = page.locator('#transactions-container tbody').getByRole('row');
 
     this.locateTransactionRow = (description) =>
-      rows.filter({ has: page.getByRole('cell', { name: description, exact: true }) });
+      this.historyRows.filter({ has: page.getByRole('cell', { name: description, exact: true }) });
     this.locateTransactionAmount = (description) =>
       this.locateTransactionRow(description).locator('td.amount');
     this.locateTransactionType = (description) =>
@@ -53,6 +56,14 @@ export class FinancialPage extends BasePage {
 
   get currentBalance(): Locator {
     return this.balance;
+  }
+
+  get typeFilter(): Locator {
+    return this.typeFilterSelect;
+  }
+
+  get transactionRows(): Locator {
+    return this.historyRows;
   }
 
   async fillIncome(input: IncomeInput): Promise<void> {
@@ -73,6 +84,14 @@ export class FinancialPage extends BasePage {
 
   async submitIncome(): Promise<void> {
     await this.submitButton.click();
+  }
+
+  async filterByType(type: 'income' | 'expense' | 'transfer'): Promise<void> {
+    await this.typeFilterSelect.selectOption({ value: type });
+  }
+
+  async clearTypeFilter(): Promise<void> {
+    await this.typeFilterSelect.selectOption({ value: '' });
   }
 
   transactionRowByDescription(description: string): Locator {
