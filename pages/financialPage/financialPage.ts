@@ -15,8 +15,12 @@ export class FinancialPage extends BasePage {
   private readonly descriptionInput: Locator;
   private readonly submitButton: Locator;
   private readonly balance: Locator;
+  private readonly incomeTotal: Locator;
   private readonly typeFilterSelect: Locator;
   private readonly historyRows: Locator;
+  private readonly historyErrorMessage: Locator;
+  private readonly historyLoadingMessage: Locator;
+  private readonly emptyHistoryMessage: Locator;
   private readonly locateTransactionRow: (description: string) => Locator;
   private readonly locateTransactionAmount: (description: string) => Locator;
   private readonly locateTransactionType: (description: string) => Locator;
@@ -25,6 +29,7 @@ export class FinancialPage extends BasePage {
     super(page, '/financial.html');
 
     const form = page.locator('#transaction-form');
+    const history = page.locator('#transactions-container');
 
     this.formHeader = page.locator('#transaction-form-header');
     this.collapsedForm = page.locator('#transaction-form-content.collapsed');
@@ -39,8 +44,12 @@ export class FinancialPage extends BasePage {
     this.descriptionInput = form.locator('#transaction-description');
     this.submitButton = form.locator('#submit-transaction');
     this.balance = page.locator('#current-balance');
+    this.incomeTotal = page.locator('#total-income');
     this.typeFilterSelect = page.locator('#filter-type');
-    this.historyRows = page.locator('#transactions-container tbody').getByRole('row');
+    this.historyRows = history.locator('tbody').getByRole('row');
+    this.historyErrorMessage = history.locator('.error');
+    this.historyLoadingMessage = history.getByText('Loading transactions...', { exact: true });
+    this.emptyHistoryMessage = history.getByText('No transactions found', { exact: true });
 
     this.locateTransactionRow = (description) =>
       this.historyRows.filter({ has: page.getByRole('cell', { name: description, exact: true }) });
@@ -58,12 +67,28 @@ export class FinancialPage extends BasePage {
     return this.balance;
   }
 
+  get totalIncome(): Locator {
+    return this.incomeTotal;
+  }
+
   get typeFilter(): Locator {
     return this.typeFilterSelect;
   }
 
   get transactionRows(): Locator {
     return this.historyRows;
+  }
+
+  get historyError(): Locator {
+    return this.historyErrorMessage;
+  }
+
+  get historyLoading(): Locator {
+    return this.historyLoadingMessage;
+  }
+
+  get emptyHistory(): Locator {
+    return this.emptyHistoryMessage;
   }
 
   async fillIncome(input: IncomeInput): Promise<void> {
