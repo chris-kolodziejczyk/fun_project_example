@@ -1,0 +1,23 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022", "DOM"],
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "strict": true,
+    "alwaysStrict": true,
+    "noEmit": true,
+    "types": ["node", "@playwright/test"]
+  },
+  "include": [
+    "playwright.config.ts",
+    "tests/**/*.ts",
+    "fixture/**/*.ts",
+    "pages/**/*.ts",
+    "api/**/*.ts",
+    "data/**/*.ts",
+    "utils/**/*.ts",
+    "config/**/*.ts",
+    "assertions/**/*.ts"
+  ]
+}
