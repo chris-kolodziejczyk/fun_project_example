@@ -1,8 +1,9 @@
 # Financial Tracking business scenarios
 
 These scenarios cover Rolnopol at commit `224c68d`. Each story shares its `FIN-xx` ID with its
-Playwright scenario. FIN-01 links to the implemented spec, and FIN-02–FIN-05 link to planned spec
-paths. Acceptance criterion IDs identify the business conditions checked by the test steps.
+Playwright scenario. FIN-01, FIN-03, and FIN-04 link to implemented specs. FIN-02 and FIN-05 link to
+planned spec paths. Acceptance criterion IDs identify the business conditions checked by the test
+steps.
 
 ## FIN-01 Record income
 
