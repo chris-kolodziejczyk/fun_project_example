@@ -7,6 +7,18 @@
     "node": "^22.13.0 || >=24.0.0",
     "npm": ">=10"
   },
+  "scripts": {
+    "install:deps": "npm ci --include=dev",
+    "install:chromium": "playwright install chromium",
+    "install:system:ci": "playwright install-deps chromium",
+    "setup": "npm run install:deps && npm run install:chromium",
+    "setup:ci": "npm run install:deps && npm run install:system:ci && npm run install:chromium",
+    "test": "playwright test",
+    "test:ui": "playwright test --project=\"*-ui\"",
+    "test:api": "playwright test --project=\"*-api\"",
+    "test:mock": "playwright test --project=\"*-mock\"",
+    "test:fin-01": "playwright test --project=\"*-ui\" --grep \"FIN-01\""
+  },
   "devDependencies": {
     "@eslint/js": "10.0.1",
     "@faker-js/faker": "10.6.0",
