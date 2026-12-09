@@ -5,7 +5,8 @@
 The repository contains the Playwright configuration, environment loader, dependency lockfile,
 quality scripts, and all five FIN scenarios. `npm run check` runs ESLint, Prettier, and strict
 TypeScript checking. Playwright produces list and HTML reports and collects traces in `test-results/`.
-The CI workflow is planned.
+The GitHub Actions workflow runs the quality checks and all five scenarios in one Ubuntu job.
+[Workflow configuration](../../.github/workflows/tests.yml)
 
 The test target is Rolnopol at commit `224c68d`. Each project receives a `baseURL` from
 `config/environment.ts`. Local runs use one worker and share the instance at `ROLNOPOL_BASE_URL`.
@@ -15,11 +16,11 @@ reads `ROLNOPOL_UI_BASE_URL`, `ROLNOPOL_API_BASE_URL`, and `ROLNOPOL_MOCK_BASE_U
 
 ## Scenario ownership
 
-| Planned directory | Projects                | Scenarios                                                                       |
-| ----------------- | ----------------------- | ------------------------------------------------------------------------------- |
-| `tests/ui/`       | `local-ui`, `ci-ui`     | FIN-01 records income. FIN-02 filters the transaction history.                  |
-| `tests/api/`      | `local-api`, `ci-api`   | FIN-03 transfers the full available balance. FIN-04 rejects an amount above it. |
-| `tests/mock/`     | `local-mock`, `ci-mock` | FIN-05 displays an error when the history request returns `503`.                |
+| Directory     | Projects                | Scenarios                                                                       |
+| ------------- | ----------------------- | ------------------------------------------------------------------------------- |
+| `tests/ui/`   | `local-ui`, `ci-ui`     | FIN-01 records income. FIN-02 filters the transaction history.                  |
+| `tests/api/`  | `local-api`, `ci-api`   | FIN-03 transfers the full available balance. FIN-04 rejects an amount above it. |
+| `tests/mock/` | `local-mock`, `ci-mock` | FIN-05 displays an error when the history request returns `503`.                |
 
 Specs own the scenario steps, expected business outcomes, and FIN identifiers. UI and mock projects
 use Chromium. The API specs use `APIRequestContext` for setup, actions, and verification.
@@ -59,9 +60,10 @@ funded, so assertions observe the data prepared for that attempt. Transfer scena
 sender and recipient with separate API request contexts and tokens. Checks read each account's
 balance and complete history using that account's session.
 
-Browser contexts isolate browser state. Parallel CI projects also require separate Rolnopol
-instances with independent persistent stores. Each project must receive the URL for its own
-instance. Use a separate data directory or checkout for each server to isolate persistent data.
+Browser contexts isolate browser state. The CI job fetches the pinned Rolnopol source once and
+creates three local clones under `RUNNER_TEMP`. Each Playwright project receives a separate
+Rolnopol process, application data directory, and base URL. The workflow waits for all three
+instances to report healthy before running the suite, then stops the processes during cleanup.
 
 ## FIN-05 network scope
 

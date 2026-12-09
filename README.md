@@ -21,7 +21,15 @@ the pinned application separately and configure its URL.
 
 - [Business scenarios and acceptance criteria](docs/business-scenarios.md)
 - [Framework architecture](docs/architecture/test-framework.md)
-- [Local execution and CI design](docs/execution/local-and-ci.md)
+- [Local execution and GitHub Actions](docs/execution/local-and-ci.md)
 
 Start the application using the execution guide, then run `npm test` for all five scenarios.
 Use `npm run test:ui`, `npm run test:api`, or `npm run test:mock` to run a single group.
+
+## GitHub Actions
+
+The workflow runs on pushes to `develop` or `main`, pull requests targeting `main`, and manual
+dispatch. A single Ubuntu job checks the code and runs all five scenarios against three separate
+Rolnopol instances. The workflow uploads Playwright reports and traces as
+`rolnopol-playwright-results` and application logs as `rolnopol-server-logs`.
+[Workflow configuration](.github/workflows/tests.yml)
