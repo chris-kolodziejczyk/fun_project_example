@@ -45,9 +45,8 @@ Use the list reporter to inspect test discovery.
 npm test -- --list --reporter=list
 ```
 
-Playwright currently discovers FIN-01 and FIN-02 in `local-ui` and FIN-03 and FIN-04 in `local-api`.
-Run the API pair against the local Rolnopol instance with `npm run test:api`. The mock command will
-apply once FIN-05 is implemented.
+Playwright discovers FIN-01 and FIN-02 in `local-ui`, FIN-03 and FIN-04 in `local-api`, and FIN-05 in
+`local-mock`. Run the full suite or an individual group against the local Rolnopol instance.
 
 | Scope                          | Command                            |
 | ------------------------------ | ---------------------------------- |
@@ -67,7 +66,7 @@ The CI workflow is planned. The scripts and Playwright projects are already conf
 1. Check out the test repository and run `npm run setup:ci` followed by `npm run check`. The setup script installs locked dependencies, Chromium system dependencies, and Chromium.
 2. Use three fresh Rolnopol checkouts at `224c68dd6c31d5f1f14308cca7e5352f7fa1a20e`. Run `npm ci` and start each application process from its own checkout with the corresponding `PORT` from the table. Each process has its own application data files. Wait for a successful response from `/api/v1/healthcheck` on all three ports before running the suite.
 3. Set `CI=true` and export all three base URLs before invoking Playwright. [The environment configuration](../../config/environment.ts) reads all three URLs in CI mode, including when a command selects a single project.
-4. Run `npm test` once the specs are available. The project-specific npm commands in the table above also work in CI.
+4. Run `npm test` to execute all five scenarios. The project-specific npm commands in the table above also work in CI.
 
 | CI project | Environment variable     | Example value            |
 | ---------- | ------------------------ | ------------------------ |
@@ -75,7 +74,8 @@ The CI workflow is planned. The scripts and Playwright projects are already conf
 | `ci-api`   | `ROLNOPOL_API_BASE_URL`  | `http://127.0.0.1:32129` |
 | `ci-mock`  | `ROLNOPOL_MOCK_BASE_URL` | `http://127.0.0.1:32130` |
 
-The mock project loads the frontend from its own instance. Its specs will intercept the API calls covered by each scenario.
+The mock project loads the frontend from its own instance. FIN-05 intercepts the history GET and
+uses the running application for the account balance and income summary.
 
 [The Playwright configuration](../../playwright.config.ts) allows up to three workers in CI, with at most one worker per project. This lets separate projects run concurrently while tests within each project run serially. CI allows two retries and rejects focused tests marked with `.only`.
 

@@ -2,12 +2,8 @@ import { expect, type Response } from '@playwright/test';
 
 import type { IncomeInput } from '../../data/financial/income-input';
 import type { FinancialPage } from '../../pages/financialPage/financialPage';
+import { formatRolAmount } from '../../utils/format-rol-amount';
 import { BaseAssertions } from '../baseAssertions';
-
-const amountFormatter = new Intl.NumberFormat('pl-PL', {
-  minimumFractionDigits: 2,
-  maximumFractionDigits: 2,
-});
 
 type IncomeStartingState = {
   openingBalance: number;
@@ -66,15 +62,13 @@ export class FinancialAssertions extends BaseAssertions {
     await expect(row).toBeVisible();
     await expect(this.financialPage.transactionTypeByDescription(description)).toHaveText('income');
     await expect(this.financialPage.transactionAmountByDescription(description)).toHaveText(
-      `+${amountFormatter.format(amount)} ROL`,
+      `+${formatRolAmount(amount)} ROL`,
     );
   }
 
   async expectCurrentBalance(balance: number): Promise<void> {
     await expect(this.financialPage.currentBalance).toBeVisible();
-    await expect(this.financialPage.currentBalance).toHaveText(
-      `${amountFormatter.format(balance)} ROL`,
-    );
+    await expect(this.financialPage.currentBalance).toHaveText(`${formatRolAmount(balance)} ROL`);
   }
 
   async expectAllTransactions(
