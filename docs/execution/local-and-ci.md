@@ -59,23 +59,32 @@ Playwright discovers FIN-01 and FIN-02 in `local-ui`, FIN-03 and FIN-04 in `loca
 
 The local projects are `local-ui`, `local-api`, and `local-mock`. Playwright uses one worker across all three projects and allows one retry.
 
-## Planned CI execution on Ubuntu
+## CI execution on GitHub Actions
 
-The CI workflow is planned. The scripts and Playwright projects are already configured for that environment.
+The workflow runs on pushes to `develop` and `main`, pull requests targeting `main`, and manual
+dispatch. It uses one Ubuntu 24.04 job and Node.js `24.24.0`.
+[Workflow configuration](../../.github/workflows/tests.yml)
 
-1. Check out the test repository and run `npm run setup:ci` followed by `npm run check`. The setup script installs locked dependencies, Chromium system dependencies, and Chromium.
-2. Use three fresh Rolnopol checkouts at `224c68dd6c31d5f1f14308cca7e5352f7fa1a20e`. Run `npm ci` and start each application process from its own checkout with the corresponding `PORT` from the table. Each process has its own application data files. Wait for a successful response from `/api/v1/healthcheck` on all three ports before running the suite.
-3. Set `CI=true` and export all three base URLs before invoking Playwright. [The environment configuration](../../config/environment.ts) reads all three URLs in CI mode, including when a command selects a single project.
-4. Run `npm test` to execute all five scenarios. The project-specific npm commands in the table above also work in CI.
+1. The job runs `npm run setup:ci` and `npm run check`. Setup installs the locked test dependencies,
+   Chromium system dependencies, and Chromium.
+2. The job fetches Rolnopol at `224c68dd6c31d5f1f14308cca7e5352f7fa1a20e` once under
+   `RUNNER_TEMP` and creates local clones for UI, API, and mock. It runs `npm ci` in each clone
+   and starts each process with its own port and application data files.
+3. Before running Playwright, the job waits for a successful HTTP response with `success: true`
+   and `data.status` set to `healthy` from `/api/v1/healthcheck` on all three ports.
+4. The job runs `npm test` once with `CI=true` and the three base URLs below. Cleanup stops the
+   Rolnopol processes after the run.
 
-| CI project | Environment variable     | Example value            |
+| CI project | Environment variable     | Value                    |
 | ---------- | ------------------------ | ------------------------ |
 | `ci-ui`    | `ROLNOPOL_UI_BASE_URL`   | `http://127.0.0.1:32128` |
 | `ci-api`   | `ROLNOPOL_API_BASE_URL`  | `http://127.0.0.1:32129` |
 | `ci-mock`  | `ROLNOPOL_MOCK_BASE_URL` | `http://127.0.0.1:32130` |
 
-The mock project loads the frontend from its own instance. FIN-05 intercepts the history GET and
-uses the running application for the account balance and income summary.
+The environment loader reads all three URLs in CI mode, including when a command selects a single
+project. The mock project loads the frontend from its own instance. FIN-05 intercepts the history
+GET and uses the running application for the account balance and income summary.
+[Environment configuration](../../config/environment.ts)
 
 [The Playwright configuration](../../playwright.config.ts) allows up to three workers in CI, with at most one worker per project. This lets separate projects run concurrently while tests within each project run serially. CI allows two retries and rejects focused tests marked with `.only`.
 
@@ -83,4 +92,10 @@ uses the running application for the account balance and income summary.
 
 Playwright uses a terminal list reporter and writes the HTML report to `playwright-report/`. Tracing is enabled for every test, and raw test output goes to `test-results/`. View a generated HTML report from the test repository root with `npm exec -- playwright show-report`.
 
-The planned CI workflow should upload both directories as artifacts when generated, including after a failing test run. Git ignores both directories.
+Download the available artifacts from the workflow run in GitHub Actions.
+
+- `rolnopol-playwright-results` contains `playwright-report/` and `test-results/`.
+- `rolnopol-server-logs` contains one log file per Rolnopol instance.
+
+Both uploads run on successful and failed jobs unless the run is canceled. Git ignores the two
+Playwright output directories.
