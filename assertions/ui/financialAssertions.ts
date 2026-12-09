@@ -76,4 +76,34 @@ export class FinancialAssertions extends BaseAssertions {
       `${amountFormatter.format(balance)} ROL`,
     );
   }
+
+  async expectAllTransactions(
+    incomeDescription: string,
+    expenseDescription: string,
+  ): Promise<void> {
+    await expect(this.financialPage.typeFilter).toHaveValue('');
+    await this.expectVisibleTransaction(incomeDescription, 'income');
+    await this.expectVisibleTransaction(expenseDescription, 'expense');
+    await expect(this.financialPage.transactionRows).toHaveCount(2);
+  }
+
+  async expectOnlyExpense(expenseDescription: string): Promise<void> {
+    await expect(this.financialPage.typeFilter).toHaveValue('expense');
+    await this.expectVisibleTransaction(expenseDescription, 'expense');
+    await expect(this.financialPage.transactionRows).toHaveCount(1);
+  }
+
+  expectHistoryResponse(response: Response, expectedType: 'expense' | null): void {
+    this.expectHttpStatus(response, 200);
+    const type = new URL(response.url()).searchParams.get('type');
+    expect(type, 'Transaction history request type filter').toBe(expectedType);
+  }
+
+  private async expectVisibleTransaction(
+    description: string,
+    type: 'income' | 'expense',
+  ): Promise<void> {
+    await expect(this.financialPage.transactionRowByDescription(description)).toBeVisible();
+    await expect(this.financialPage.transactionTypeByDescription(description)).toHaveText(type);
+  }
 }
